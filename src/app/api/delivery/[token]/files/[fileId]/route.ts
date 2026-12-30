@@ -1,6 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { NextRequest, NextResponse } from "next/server";
-import { getDeliverableForToken } from "@/lib/admin-repository";
+import {
+  createSignedSupabaseDeliverableUrl,
+  getDeliverableForToken,
+  getPrivateDeliverablesBaseDir,
+} from "@/lib/admin-repository";
+import {
+  confineLocalPath,
+  sanitizeFileName,
+  validateExternalDeliverableUrl,
+} from "@/lib/supabase-server";
 
 export async function GET(
   request: NextRequest,
@@ -12,7 +21,7 @@ export async function GET(
   const deliverable = await getDeliverableForToken(token, fileId);
   if (!deliverable) {
     return NextResponse.json(
-      { ok: false, error: "File not found or delivery link is inactive." },
+      { ok: false, error: "File not found or delivery link is inactive or expired." },
       { status: 404 }
     );
   }
@@ -23,7 +32,6 @@ export async function GET(
       { status: 403 }
     );
   }
-
   if (!downloadRequested && !deliverable.allow_preview) {
     return NextResponse.json(
       { ok: false, error: "Preview is not enabled for this file." },
@@ -32,7 +40,28 @@ export async function GET(
   }
 
   if (deliverable.storage_mode === "external" && deliverable.external_url) {
-    return NextResponse.redirect(deliverable.external_url);
+    const safeUrl = validateExternalDeliverableUrl(deliverable.external_url);
+    if (!safeUrl) {
+      return NextResponse.json(
+        { ok: false, error: "External deliverable URL is invalid." },
+        { status: 400 }
+      );
+    }
+    return NextResponse.redirect(safeUrl);
+  }
+
+  if (deliverable.storage_mode === "supabase") {
+    const signedUrl = await createSignedSupabaseDeliverableUrl(
+      deliverable,
+      downloadRequested
+    );
+    if (!signedUrl) {
+      return NextResponse.json(
+        { ok: false, error: "Unable to generate secure delivery link." },
+        { status: 500 }
+      );
+    }
+    return NextResponse.redirect(signedUrl);
   }
 
   if (!deliverable.storage_path) {
@@ -42,11 +71,23 @@ export async function GET(
     );
   }
 
+  const confinedPath = confineLocalPath(
+    getPrivateDeliverablesBaseDir(),
+    deliverable.storage_path
+  );
+  if (!confinedPath) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid file path." },
+      { status: 403 }
+    );
+  }
+
   try {
-    const fileBuffer = await readFile(deliverable.storage_path);
+    const fileBuffer = await readFile(confinedPath);
+    const safeName = sanitizeFileName(deliverable.file_name).replace(/["\r\n]/g, "_");
     const disposition = downloadRequested
-      ? `attachment; filename="${deliverable.file_name}"`
-      : `inline; filename="${deliverable.file_name}"`;
+      ? `attachment; filename="${safeName}"`
+      : `inline; filename="${safeName}"`;
 
     return new NextResponse(fileBuffer, {
       status: 200,
@@ -54,6 +95,7 @@ export async function GET(
         "Content-Type": deliverable.mime_type || "application/octet-stream",
         "Content-Disposition": disposition,
         "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch {

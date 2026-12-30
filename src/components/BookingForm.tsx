@@ -15,7 +15,7 @@ import {
   Send,
   MessageCircle,
 } from "lucide-react";
-import { siteContent } from "@/content/siteContent";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import {
   BookingRequestInput,
   createBookingSchema,
@@ -35,6 +35,7 @@ import { eventTypeAmharicMap } from "@/lib/i18n";
 
 interface BookingFormProps {
   initialService?: string;
+  initialPackage?: string;
 }
 
 interface ConfirmationState {
@@ -60,12 +61,18 @@ function buildChannelUrl(baseUrl: string | null, fallbackBase: string, text: str
   return `${target}${separator}text=${encodeURIComponent(text)}`;
 }
 
-export function BookingForm({ initialService }: BookingFormProps) {
+export function BookingForm({ initialService, initialPackage }: BookingFormProps) {
   const { lang, t } = useLanguage();
+  const siteContent = useSiteContent();
   const preselected =
     initialService && VALID_SERVICE_IDS.includes(initialService)
       ? [initialService]
       : [];
+  const defaultPackageMessage = initialPackage?.trim()
+    ? lang === "am"
+      ? `የጥቅል ጥያቄ፦ ${initialPackage.trim()}`
+      : `Package inquiry: ${initialPackage.trim()}`
+    : "";
 
   const todayMin = getTodayInAddisAbaba();
   const todayEth = useMemo(
@@ -102,7 +109,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
       requested_services: preselected,
       event_date: "",
       event_location: "",
-      message: "",
+      message: defaultPackageMessage,
       privacy_acknowledged: false,
       client_request_id: requestIdRef.current,
       website: "",
@@ -273,17 +280,17 @@ export function BookingForm({ initialService }: BookingFormProps) {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-3xl border border-emerald-600/25 bg-white p-8 shadow-sm sm:p-10"
+        className="rounded-3xl border border-emerald-600/25 bg-white p-8 shadow-sm dark:border-emerald-500/30 dark:bg-[#0b0c10] sm:p-10"
       >
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600/10 text-emerald-700">
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
 
-        <h2 className="font-display mt-5 text-2xl font-bold text-[#09090b] sm:text-3xl">
+        <h2 className="font-display mt-5 text-2xl font-bold text-[#09090b] dark:text-white sm:text-3xl">
           {t.booking.receivedTitle}
         </h2>
 
-        <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl bg-[#0b0c10] p-6 text-white sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl bg-[#0b0c10] p-6 text-white dark:border dark:border-white/10 dark:bg-[#12141c] sm:flex-row sm:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff7b3b]">
               {t.booking.refHeading}
@@ -314,8 +321,8 @@ export function BookingForm({ initialService }: BookingFormProps) {
         </div>
 
         {/* Instant Telegram / WhatsApp Reference Handoff */}
-        <div className="mt-5 rounded-2xl border border-[#ff4d00]/25 bg-orange-50/60 p-5">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#ff4d00]">
+        <div className="mt-5 rounded-2xl border border-[#ff4d00]/25 bg-orange-50/60 p-5 dark:border-[#ff4d00]/30 dark:bg-[#ff4d00]/10">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#ff4d00] dark:text-[#ff7b3b]">
             {t.booking.handoffHeading}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
@@ -341,51 +348,51 @@ export function BookingForm({ initialService }: BookingFormProps) {
           </div>
         </div>
 
-        <dl className="mt-6 grid gap-4 rounded-2xl border border-zinc-200 bg-[#fafafa] p-5 text-sm sm:grid-cols-2">
+        <dl className="mt-6 grid gap-4 rounded-2xl border border-zinc-200 bg-[#fafafa] p-5 text-sm dark:border-white/10 dark:bg-[#050507] sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               {t.booking.nameLabel}
             </dt>
-            <dd className="mt-1 font-semibold text-[#09090b]">
+            <dd className="mt-1 font-semibold text-[#09090b] dark:text-white">
               {confirmation.customerName}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               {t.booking.eventTypeLabel}
             </dt>
-            <dd className="mt-1 font-semibold text-[#09090b]">
+            <dd className="mt-1 font-semibold text-[#09090b] dark:text-white">
               {lang === "am"
                 ? eventTypeAmharicMap[confirmation.eventType] || confirmation.eventType
                 : confirmation.eventType}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               {t.booking.dateLabel}
             </dt>
-            <dd className="mt-1 font-semibold text-[#09090b]">
+            <dd className="mt-1 font-semibold text-[#09090b] dark:text-white">
               <span>{confirmation.eventDate}</span>
               {formattedConfirmedEth && (
-                <span className="mt-0.5 block text-xs font-medium text-[#ff4d00]">
+                <span className="mt-0.5 block text-xs font-medium text-[#ff4d00] dark:text-[#ff7b3b]">
                   {formattedConfirmedEth}
                 </span>
               )}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               {t.booking.locationLabel}
             </dt>
-            <dd className="mt-1 font-semibold text-[#09090b]">
+            <dd className="mt-1 font-semibold text-[#09090b] dark:text-white">
               {confirmation.eventLocation}
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               {t.booking.servicesLabel}
             </dt>
-            <dd className="mt-1 font-semibold text-[#09090b]">
+            <dd className="mt-1 font-semibold text-[#09090b] dark:text-white">
               {confirmation.services.join(", ")}
             </dd>
           </div>
@@ -401,7 +408,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
           </button>
           <Link
             href="/"
-            className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-zinc-100"
+            className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-zinc-100 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
           >
             {t.booking.returnHome}
           </Link>
@@ -414,22 +421,22 @@ export function BookingForm({ initialService }: BookingFormProps) {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-10"
+      className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#0b0c10] sm:p-10"
     >
-      <div className="border-b border-zinc-100 pb-5">
-        <h2 className="font-display text-2xl font-semibold text-[#09090b]">
+      <div className="border-b border-zinc-100 pb-5 dark:border-white/10">
+        <h2 className="font-display text-2xl font-semibold text-[#09090b] dark:text-white">
           {t.booking.formTitle}
         </h2>
-        <p className="mt-1 text-xs text-zinc-500">{t.booking.requiredHint}</p>
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{t.booking.requiredHint}</p>
       </div>
 
       {serverError && (
         <div
           role="alert"
-          className="mt-6 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"
+          className="mt-6 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200"
         >
           <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-400" aria-hidden="true" />
             <div>
               <p className="font-semibold">{t.booking.errorHeading}</p>
               <p className="mt-1 leading-relaxed">{serverError}</p>
@@ -438,7 +445,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
                   <a
                     key={phone.display}
                     href={phone.href}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-rose-900 shadow-sm ring-1 ring-rose-200 hover:bg-rose-100"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-rose-900 shadow-sm ring-1 ring-rose-200 hover:bg-rose-100 dark:bg-[#12141c] dark:text-rose-200 dark:ring-rose-500/30 dark:hover:bg-rose-500/20"
                   >
                     <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{phone.display}</span>
@@ -460,9 +467,9 @@ export function BookingForm({ initialService }: BookingFormProps) {
         <div>
           <label
             htmlFor="customer_name"
-            className="block text-sm font-semibold text-[#09090b]"
+            className="block text-sm font-semibold text-[#09090b] dark:text-zinc-100"
           >
-            {t.booking.nameLabel} <span className="text-rose-700">*</span>
+            {t.booking.nameLabel} <span className="text-rose-700 dark:text-rose-400">*</span>
           </label>
           <input
             id="customer_name"
@@ -471,10 +478,10 @@ export function BookingForm({ initialService }: BookingFormProps) {
             placeholder={t.booking.namePlaceholder}
             aria-invalid={Boolean(errors.customer_name)}
             {...register("customer_name")}
-            className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+            className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10]"
           />
           {errors.customer_name && (
-            <p className="mt-1 text-xs font-medium text-rose-700">
+            <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">
               {errors.customer_name.message}
             </p>
           )}
@@ -483,9 +490,9 @@ export function BookingForm({ initialService }: BookingFormProps) {
         <div>
           <label
             htmlFor="phone_number"
-            className="block text-sm font-semibold text-[#09090b]"
+            className="block text-sm font-semibold text-[#09090b] dark:text-zinc-100"
           >
-            {t.booking.phoneLabel} <span className="text-rose-700">*</span>
+            {t.booking.phoneLabel} <span className="text-rose-700 dark:text-rose-400">*</span>
           </label>
           <input
             id="phone_number"
@@ -494,10 +501,10 @@ export function BookingForm({ initialService }: BookingFormProps) {
             placeholder={t.booking.phonePlaceholder}
             aria-invalid={Boolean(errors.phone_number)}
             {...register("phone_number")}
-            className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+            className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10]"
           />
           {errors.phone_number && (
-            <p className="mt-1 text-xs font-medium text-rose-700">
+            <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">
               {errors.phone_number.message}
             </p>
           )}
@@ -506,15 +513,15 @@ export function BookingForm({ initialService }: BookingFormProps) {
         <div>
           <label
             htmlFor="event_type"
-            className="block text-sm font-semibold text-[#09090b]"
+            className="block text-sm font-semibold text-[#09090b] dark:text-zinc-100"
           >
-            {t.booking.eventTypeLabel} <span className="text-rose-700">*</span>
+            {t.booking.eventTypeLabel} <span className="text-rose-700 dark:text-rose-400">*</span>
           </label>
           <select
             id="event_type"
             aria-invalid={Boolean(errors.event_type)}
             {...register("event_type")}
-            className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+            className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10]"
           >
             <option value="">{t.booking.eventTypePlaceholder}</option>
             {siteContent.eventTypes.map((type) => (
@@ -524,7 +531,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
             ))}
           </select>
           {errors.event_type && (
-            <p className="mt-1 text-xs font-medium text-rose-700">
+            <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">
               {errors.event_type.message}
             </p>
           )}
@@ -535,18 +542,18 @@ export function BookingForm({ initialService }: BookingFormProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="event_date"
-              className="flex items-center gap-1.5 text-sm font-semibold text-[#09090b]"
+              className="flex items-center gap-1.5 text-sm font-semibold text-[#09090b] dark:text-zinc-100"
             >
-              <Calendar className="h-4 w-4 text-[#ff4d00]" aria-hidden="true" />
+              <Calendar className="h-4 w-4 text-[#ff4d00] dark:text-[#ff7b3b]" aria-hidden="true" />
               <span>
-                {t.booking.dateLabel} <span className="text-rose-700">*</span>
+                {t.booking.dateLabel} <span className="text-rose-700 dark:text-rose-400">*</span>
               </span>
             </label>
 
             <div
               role="group"
               aria-label="Calendar system"
-              className="inline-flex rounded-full border border-zinc-200 bg-[#fafafa] p-0.5 text-[11px] font-semibold"
+              className="inline-flex rounded-full border border-zinc-200 bg-[#fafafa] p-0.5 text-[11px] font-semibold dark:border-white/15 dark:bg-[#050507]"
             >
               <button
                 type="button"
@@ -554,8 +561,8 @@ export function BookingForm({ initialService }: BookingFormProps) {
                 aria-pressed={calendarMode === "gregorian"}
                 className={`rounded-full px-2.5 py-0.5 transition-colors ${
                   calendarMode === "gregorian"
-                    ? "bg-[#09090b] text-white"
-                    : "text-zinc-600 hover:text-[#09090b]"
+                    ? "bg-[#09090b] text-white dark:bg-white dark:text-[#09090b]"
+                    : "text-zinc-600 hover:text-[#09090b] dark:text-zinc-400 dark:hover:text-white"
                 }`}
               >
                 {t.booking.gregorianTab}
@@ -567,7 +574,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
                 className={`rounded-full px-2.5 py-0.5 transition-colors ${
                   calendarMode === "ethiopian"
                     ? "bg-[#ff4d00] text-white"
-                    : "text-zinc-600 hover:text-[#09090b]"
+                    : "text-zinc-600 hover:text-[#09090b] dark:text-zinc-400 dark:hover:text-white"
                 }`}
               >
                 {t.booking.ethiopianTab}
@@ -584,7 +591,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
               {...register("event_date", {
                 onChange: (e) => handleGregorianChange(e.target.value),
               })}
-              className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+              className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10]"
             />
           ) : (
             <div className="mt-2 grid grid-cols-3 gap-2">
@@ -594,7 +601,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
                 onChange={(e) =>
                   handleEthiopianPartChange("month", Number(e.target.value))
                 }
-                className="rounded-xl border border-zinc-300 bg-[#fafafa] px-2.5 py-3 text-xs font-medium text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none sm:text-sm"
+                className="rounded-xl border border-zinc-300 bg-[#fafafa] px-2.5 py-3 text-xs font-medium text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10] sm:text-sm"
               >
                 {ETHIOPIAN_MONTHS_EN.map((mName, idx) => (
                   <option key={mName} value={idx + 1}>
@@ -609,7 +616,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
                 onChange={(e) =>
                   handleEthiopianPartChange("day", Number(e.target.value))
                 }
-                className="rounded-xl border border-zinc-300 bg-[#fafafa] px-2.5 py-3 text-xs font-medium text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none sm:text-sm"
+                className="rounded-xl border border-zinc-300 bg-[#fafafa] px-2.5 py-3 text-xs font-medium text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10] sm:text-sm"
               >
                 {Array.from({ length: ethMaxDays }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>
@@ -624,7 +631,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
                 onChange={(e) =>
                   handleEthiopianPartChange("year", Number(e.target.value))
                 }
-                className="rounded-xl border border-zinc-300 bg-[#fafafa] px-2.5 py-3 text-xs font-medium text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none sm:text-sm"
+                className="rounded-xl border border-zinc-300 bg-[#fafafa] px-2.5 py-3 text-xs font-medium text-[#09090b] focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10] sm:text-sm"
               >
                 {ethYears.map((y) => (
                   <option key={y} value={y}>
@@ -637,25 +644,25 @@ export function BookingForm({ initialService }: BookingFormProps) {
 
           {/* Live Dual-Calendar Conversion Readout */}
           {eventDateValue && activeEthFromGregorian && (
-            <p className="mt-1.5 text-xs font-medium text-zinc-600">
+            <p className="mt-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
               {calendarMode === "gregorian" ? (
                 <>
                   {t.booking.ethEquivalent}{" "}
-                  <span className="font-semibold text-[#ff4d00]">
+                  <span className="font-semibold text-[#ff4d00] dark:text-[#ff7b3b]">
                     {formatEthiopianDate(activeEthFromGregorian, lang)}
                   </span>
                 </>
               ) : (
                 <>
                   {t.booking.gregEquivalent}{" "}
-                  <span className="font-semibold text-[#09090b]">{eventDateValue}</span>
+                  <span className="font-semibold text-[#09090b] dark:text-white">{eventDateValue}</span>
                 </>
               )}
             </p>
           )}
 
           {errors.event_date && (
-            <p className="mt-1 text-xs font-medium text-rose-700">
+            <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">
               {errors.event_date.message}
             </p>
           )}
@@ -663,8 +670,8 @@ export function BookingForm({ initialService }: BookingFormProps) {
       </div>
 
       <fieldset className="mt-6">
-        <legend className="text-sm font-semibold text-[#09090b]">
-          {t.booking.servicesLabel} <span className="text-rose-700">*</span>
+        <legend className="text-sm font-semibold text-[#09090b] dark:text-zinc-100">
+          {t.booking.servicesLabel} <span className="text-rose-700 dark:text-rose-400">*</span>
         </legend>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -679,17 +686,17 @@ export function BookingForm({ initialService }: BookingFormProps) {
                 key={service.id}
                 className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition-colors ${
                   checked
-                    ? "border-[#ff4d00] bg-orange-50/70"
-                    : "border-zinc-200 bg-[#fafafa] hover:border-zinc-300"
+                    ? "border-[#ff4d00] bg-orange-50/70 dark:bg-[#ff4d00]/12"
+                    : "border-zinc-200 bg-[#fafafa] hover:border-zinc-300 dark:border-white/10 dark:bg-[#050507] dark:hover:border-white/25"
                 }`}
               >
                 <input
                   type="checkbox"
                   value={service.id}
                   {...register("requested_services")}
-                  className="h-4 w-4 rounded border-zinc-300 text-[#ff4d00] focus:ring-[#ff4d00]"
+                  className="h-4 w-4 rounded border-zinc-300 text-[#ff4d00] accent-[#ff4d00] focus:ring-[#ff4d00] dark:border-white/25"
                 />
-                <span className="text-sm font-semibold text-[#09090b]">
+                <span className="text-sm font-semibold text-[#09090b] dark:text-white">
                   {svcCopy ? svcCopy.title : service.title}
                 </span>
               </label>
@@ -697,7 +704,7 @@ export function BookingForm({ initialService }: BookingFormProps) {
           })}
         </div>
         {errors.requested_services && (
-          <p className="mt-2 text-xs font-medium text-rose-700">
+          <p className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-400">
             {errors.requested_services.message}
           </p>
         )}
@@ -706,9 +713,9 @@ export function BookingForm({ initialService }: BookingFormProps) {
       <div className="mt-6">
         <label
           htmlFor="event_location"
-          className="block text-sm font-semibold text-[#09090b]"
+          className="block text-sm font-semibold text-[#09090b] dark:text-zinc-100"
         >
-          {t.booking.locationLabel} <span className="text-rose-700">*</span>
+          {t.booking.locationLabel} <span className="text-rose-700 dark:text-rose-400">*</span>
         </label>
         <input
           id="event_location"
@@ -716,10 +723,10 @@ export function BookingForm({ initialService }: BookingFormProps) {
           placeholder={t.booking.locationPlaceholder}
           aria-invalid={Boolean(errors.event_location)}
           {...register("event_location")}
-          className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+          className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10]"
         />
         {errors.event_location && (
-          <p className="mt-1 text-xs font-medium text-rose-700">
+          <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-400">
             {errors.event_location.message}
           </p>
         )}
@@ -729,14 +736,14 @@ export function BookingForm({ initialService }: BookingFormProps) {
         <div className="flex items-center justify-between">
           <label
             htmlFor="message"
-            className="block text-sm font-semibold text-[#09090b]"
+            className="block text-sm font-semibold text-[#09090b] dark:text-zinc-100"
           >
             {t.booking.notesLabel}{" "}
-            <span className="text-xs font-normal text-zinc-500">
+            <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
               {t.booking.optional}
             </span>
           </label>
-          <span className="text-xs text-zinc-400">{messageValue.length} / 1000</span>
+          <span className="text-xs tabular-nums text-zinc-400">{messageValue.length} / 1000</span>
         </div>
         <textarea
           id="message"
@@ -744,30 +751,30 @@ export function BookingForm({ initialService }: BookingFormProps) {
           maxLength={1000}
           placeholder={t.booking.notesPlaceholder}
           {...register("message")}
-          className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+          className="mt-2 block w-full rounded-xl border border-zinc-300 bg-[#fafafa] px-4 py-3 text-sm text-[#09090b] placeholder:text-zinc-400 focus:border-[#ff4d00] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#050507] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#ff4d00] dark:focus:bg-[#0b0c10]"
         />
       </div>
 
-      <div className="mt-6 rounded-2xl border border-zinc-200 bg-[#fafafa] p-4">
+      <div className="mt-6 rounded-2xl border border-zinc-200 bg-[#fafafa] p-4 dark:border-white/10 dark:bg-[#050507]">
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
             {...register("privacy_acknowledged")}
-            className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-[#ff4d00] focus:ring-[#ff4d00]"
+            className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-[#ff4d00] accent-[#ff4d00] focus:ring-[#ff4d00] dark:border-white/25"
           />
-          <span className="text-sm font-medium text-[#09090b]">
-            {t.booking.privacyText} <span className="text-rose-700">*</span>
+          <span className="text-sm font-medium text-[#09090b] dark:text-zinc-200">
+            {t.booking.privacyText} <span className="text-rose-700 dark:text-rose-400">*</span>
           </span>
         </label>
         {errors.privacy_acknowledged && (
-          <p className="mt-2 text-xs font-medium text-rose-700">
+          <p className="mt-2 text-xs font-medium text-rose-700 dark:text-rose-400">
             {errors.privacy_acknowledged.message}
           </p>
         )}
       </div>
 
       <div className="mt-7 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <p className="text-xs text-zinc-500">{t.booking.refNote}</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">{t.booking.refNote}</p>
         <button
           type="submit"
           disabled={isSubmitting}

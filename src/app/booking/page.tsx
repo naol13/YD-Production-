@@ -7,10 +7,15 @@ export const metadata: Metadata = {
 };
 
 interface BookingPageProps {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; package?: string }>;
 }
 
 export default async function BookingPage({ searchParams }: BookingPageProps) {
   const params = await searchParams;
-  return <BookingPageContent initialService={params.service} />;
+  return (
+    <BookingPageContent
+      initialService={params.service}
+      initialPackage={params.package}
+    />
+  );
 }

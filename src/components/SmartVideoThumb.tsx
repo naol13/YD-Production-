@@ -12,6 +12,7 @@ interface SmartVideoThumbProps {
   /** When true, adapts container aspect ratio from natural video dimensions (portrait vs landscape). */
   autoAspect?: boolean;
   defaultOrientation?: "portrait" | "landscape";
+  preloadMode?: "metadata" | "none";
 }
 
 /**
@@ -26,6 +27,7 @@ export function SmartVideoThumb({
   hoverPlay = true,
   autoAspect = false,
   defaultOrientation = "portrait",
+  preloadMode = "metadata",
 }: SmartVideoThumbProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [ratio, setRatio] = useState<string>(
@@ -85,14 +87,19 @@ export function SmartVideoThumb({
     >
       <video
         ref={videoRef}
-        src={`${src}#t=0.15`}
-        preload="metadata"
+        src={preloadMode === "none" ? src : `${src}#t=0.15`}
+        preload={preloadMode}
         muted
         loop
         playsInline
+        draggable={false}
         aria-label={alt}
         onLoadedMetadata={handleLoadedMetadata}
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        onError={(e) => {
+          e.stopPropagation();
+          setIsPlaying(false);
+        }}
+        className="pointer-events-none h-full w-full select-none object-cover transition-transform duration-500 group-hover:scale-[1.03]"
       />
       <span
         aria-hidden="true"

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import { siteContent } from "@/content/siteContent";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { ScrollProgressBar } from "@/components/ScrollProgressBar";
+import { getPublicSiteContent } from "@/lib/public-content";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SiteContentProvider } from "@/components/SiteContentProvider";
+import { AppChrome } from "@/components/AppChrome";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -34,28 +36,32 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+const themeInitScript = `(function(){try{var t=localStorage.getItem('yd_theme');var mode=(t==='light'||t==='dark')?t:'dark';var r=document.documentElement;r.setAttribute('data-theme',mode);if(mode==='dark'){r.classList.add('dark');}else{r.classList.remove('dark');}var l=localStorage.getItem('yd_lang');if(l==='am'||l==='en'){r.lang=l;}}catch(e){}})();`;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const publicContent = await getPublicSiteContent();
+
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col">
+    <html
+      lang="en"
+      data-theme="dark"
+      data-scroll-behavior="smooth"
+      className="dark"
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="flex min-h-screen flex-col bg-[#f6f6f8] text-[#09090b] transition-colors duration-200 dark:bg-[#050507] dark:text-[#fafafa]">
         <ThemeProvider>
           <LanguageProvider>
-            <ScrollProgressBar />
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-amber-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-            >
-              Skip to main content
-            </a>
-            <Header />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
+            <SiteContentProvider value={publicContent}>
+              <AppChrome>{children}</AppChrome>
+            </SiteContentProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

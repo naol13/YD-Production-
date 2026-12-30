@@ -4,54 +4,40 @@ import { useMemo, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, X, MapPin } from "lucide-react";
-import { siteContent, type PortfolioProject } from "@/content/siteContent";
+import { type PortfolioProject } from "@/content/siteContent";
+import { useSiteContent } from "./SiteContentProvider";
 import { ScaleIn, ScrollTextReveal } from "./MotionPrimitives";
 import { SmartVideoThumb } from "./SmartVideoThumb";
 import { useLanguage } from "./LanguageProvider";
 import { categoryLabelAmharicMap } from "@/lib/i18n";
 
-const diaryTabIds = [
-  "all",
-  "weddings",
-  "nikah",
-  "shimglina",
-  "portraits",
-  "highlights",
-  "videos",
-] as const;
-
 export function VisualDiaryCarousel() {
   const { lang, t } = useLanguage();
+  const siteContent = useSiteContent();
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [lightboxItem, setLightboxItem] = useState<PortfolioProject | null>(null);
+  const [cardReflect, setCardReflect] = useState<{
+    slug: string | null;
+    x: number;
+    y: number;
+  }>({ slug: null, x: 50, y: 35 });
+
+  const diaryCategories = useMemo(
+    () =>
+      siteContent.portfolioCategories.filter((c) => c.id !== "brand-identity"),
+    [siteContent.portfolioCategories]
+  );
 
   const items = useMemo(() => {
     const pool = siteContent.portfolioProjects.filter(
       (p) => p.categoryId !== "brand-identity"
     );
     if (activeCategory === "all") {
-      const weddings = pool.filter((p) => p.categoryId === "weddings");
-      const nikah = pool.filter((p) => p.categoryId === "nikah");
-      const shimglina = pool.filter((p) => p.categoryId === "shimglina");
-      const portraits = pool.filter((p) => p.categoryId === "portraits");
-      const highlights = pool.filter((p) => p.categoryId === "highlights");
-      const videos = pool.filter((p) => p.categoryId === "videos");
-      return [
-        weddings[0],
-        nikah[0],
-        shimglina[0],
-        videos[0],
-        portraits[0],
-        highlights[0],
-        weddings[1],
-        nikah[1],
-        videos[1],
-        portraits[1],
-      ].filter(Boolean) as PortfolioProject[];
+      return pool.slice(0, 10);
     }
     return pool.filter((p) => p.categoryId === activeCategory);
-  }, [activeCategory]);
+  }, [activeCategory, siteContent.portfolioProjects]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -81,40 +67,44 @@ export function VisualDiaryCarousel() {
     return diff;
   };
 
-  const getCatLabel = (id: string, fallback: string) =>
-    lang === "am" ? categoryLabelAmharicMap[id] || fallback : fallback;
+  const getCatLabel = (id: string, fallback: string, labelAm?: string) =>
+    lang === "am"
+      ? labelAm?.trim() ||
+        siteContent.portfolioCategories.find((c) => c.id === id)?.labelAm?.trim() ||
+        categoryLabelAmharicMap[id] ||
+        fallback
+      : fallback;
 
   return (
     <div className="yd-container">
-      {/* Clean header — zero clutter text */}
       <div className="mx-auto max-w-3xl text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-zinc-500">
+        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-400">
           {t.diary.eyebrow}
         </p>
         <ScrollTextReveal
           key={lang}
           text={t.diary.title}
           as="h2"
-          className="font-display mt-3 text-3xl font-semibold text-[#09090b] sm:text-5xl"
+          className="font-display mt-3 text-3xl font-semibold text-[#09090b] dark:text-white sm:text-5xl"
         />
       </div>
 
-      {/* Rounded pill category tabs + View More -> */}
+      {/* Category tabs + View More -> */}
       <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
-        {diaryTabIds.map((tabId) => {
-          const isActive = activeCategory === tabId;
+        {diaryCategories.map((cat) => {
+          const isActive = activeCategory === cat.id;
           return (
             <button
-              key={tabId}
+              key={cat.id}
               type="button"
-              onClick={() => setActiveCategory(tabId)}
-              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+              onClick={() => setActiveCategory(cat.id)}
+              className={`rounded-lg border px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 sm:text-sm ${
                 isActive
-                  ? "border-[#09090b] bg-[#09090b] text-white shadow-sm"
-                  : "border-zinc-300 bg-white text-zinc-700 hover:border-[#09090b] hover:text-[#09090b]"
+                  ? "border-[#ff4d00] bg-[#ff4d00] text-white shadow-sm"
+                  : "border-zinc-300 bg-white text-zinc-700 hover:border-[#ff4d00]/60 hover:text-[#09090b] dark:border-white/15 dark:bg-[#0b0c10] dark:text-zinc-300 dark:hover:text-white"
               }`}
             >
-              {t.diary.tabs[tabId]}
+              {getCatLabel(cat.id, cat.label, cat.labelAm)}
             </button>
           );
         })}
@@ -125,7 +115,7 @@ export function VisualDiaryCarousel() {
               ? "/portfolio"
               : `/portfolio?category=${activeCategory}`
           }
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#09090b] bg-white px-4 py-1.5 text-xs font-semibold text-[#09090b] transition-all hover:bg-[#09090b] hover:text-white sm:text-sm"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#09090b] bg-white px-4 py-1.5 text-xs font-semibold whitespace-nowrap text-[#09090b] transition-all hover:bg-[#09090b] hover:text-white dark:border-white/25 dark:bg-transparent dark:text-white dark:hover:bg-white dark:hover:text-[#09090b] sm:text-sm"
         >
           <span>{t.diary.viewMore}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -147,6 +137,10 @@ export function VisualDiaryCarousel() {
             const zIndex = isCenter ? 30 : absOffset === 1 ? 20 : 10;
             const opacity = isCenter ? 1 : absOffset === 1 ? 0.95 : 0.75;
 
+            const isReflectHovered = cardReflect.slug === item.slug;
+            const reflX = isReflectHovered ? cardReflect.x : isCenter ? 36 : 50;
+            const reflY = isReflectHovered ? cardReflect.y : isCenter ? 28 : 35;
+
             return (
               <div
                 key={`${activeCategory}-${item.slug}`}
@@ -159,6 +153,17 @@ export function VisualDiaryCarousel() {
               >
                 <button
                   type="button"
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 100;
+                    const y = ((e.clientY - rect.top) / rect.height) * 100;
+                    setCardReflect({ slug: item.slug, x, y });
+                  }}
+                  onMouseLeave={() => {
+                    setCardReflect((prev) =>
+                      prev.slug === item.slug ? { slug: null, x: 50, y: 35 } : prev
+                    );
+                  }}
                   onClick={() => {
                     if (isCenter) {
                       setLightboxItem(item);
@@ -169,8 +174,8 @@ export function VisualDiaryCarousel() {
                   aria-label={isCenter ? item.title : item.categoryLabel}
                   className={`group relative block aspect-[3/4] w-full overflow-hidden rounded-3xl bg-[#0b0c10] text-left shadow-2xl transition-shadow ${
                     isCenter
-                      ? "ring-1 ring-black/10 shadow-[0_24px_60px_rgba(9,9,11,0.28)]"
-                      : "cursor-pointer hover:brightness-105"
+                      ? "ring-1 ring-white/25 shadow-[0_24px_60px_rgba(9,9,11,0.28)] dark:ring-white/20"
+                      : "cursor-pointer ring-1 ring-white/10 hover:brightness-105"
                   }`}
                 >
                   {item.mediaType === "video" ? (
@@ -185,18 +190,56 @@ export function VisualDiaryCarousel() {
                       src={item.mediaUrl}
                       alt={item.mediaAlt}
                       fill
+                      priority={isCenter}
                       sizes="(max-width: 640px) 235px, 305px"
                       className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   )}
 
+                  {/* Reflective Card specular glass sheen + subtle orange rim highlight */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
+                    style={{
+                      background: `radial-gradient(280px circle at ${reflX}% ${reflY}%, rgba(255, 255, 255, ${
+                        isReflectHovered ? 0.28 : isCenter ? 0.14 : 0.06
+                      }) 0%, rgba(255, 107, 43, ${
+                        isReflectHovered ? 0.18 : isCenter ? 0.08 : 0.02
+                      }) 38%, transparent 72%)`,
+                    }}
+                    className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background: `linear-gradient(${
+                        115 + (reflX - 50) * 0.45
+                      }deg, transparent 22%, rgba(255, 255, 255, ${
+                        isReflectHovered ? 0.2 : isCenter ? 0.11 : 0.05
+                      }) 48%, rgba(255, 123, 59, ${
+                        isReflectHovered ? 0.12 : 0.05
+                      }) 53%, transparent 72%)`,
+                    }}
+                    className="pointer-events-none absolute inset-0 z-10 transition-[background] duration-200"
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      boxShadow: isReflectHovered
+                        ? "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,77,0,0.42)"
+                        : isCenter
+                        ? "inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,77,0,0.26)"
+                        : "inset 0 1px 0 rgba(255,255,255,0.14)",
+                    }}
+                    className="pointer-events-none absolute inset-0 z-10 rounded-3xl transition-shadow duration-300"
+                  />
+
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
                   />
 
                   {isCenter && (
-                    <div className="absolute inset-x-4 bottom-4 pr-10">
+                    <div className="absolute inset-x-4 bottom-4 z-20 pr-10">
                       <span className="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
                         {getCatLabel(item.categoryId, item.categoryLabel)}
                       </span>
@@ -211,26 +254,26 @@ export function VisualDiaryCarousel() {
           })}
         </div>
 
-        {/* Circular prev / next arrow controls */}
+        {/* prev / next arrow controls */}
         <div className="mt-6 flex items-center justify-center gap-3">
           <button
             type="button"
             onClick={prevSlide}
             aria-label={t.diary.prev}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-[#09090b] transition-all hover:-translate-x-0.5 hover:border-[#09090b] hover:bg-[#09090b] hover:text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-[#09090b] transition-all hover:-translate-x-0.5 hover:border-[#ff4d00] hover:bg-[#ff4d00] hover:text-white dark:border-white/15 dark:bg-[#0b0c10] dark:text-white dark:hover:bg-[#ff4d00]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <span className="min-w-[56px] text-center text-xs font-semibold tabular-nums text-zinc-500">
-            {safeIndex + 1} / {count}
+          <span className="min-w-[56px] text-center text-xs font-semibold tabular-nums text-zinc-500 dark:text-zinc-400">
+            {count > 0 ? safeIndex + 1 : 0} / {count}
           </span>
 
           <button
             type="button"
             onClick={nextSlide}
             aria-label={t.diary.next}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-[#09090b] transition-all hover:translate-x-0.5 hover:border-[#09090b] hover:bg-[#09090b] hover:text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-[#09090b] transition-all hover:translate-x-0.5 hover:border-[#ff4d00] hover:bg-[#ff4d00] hover:text-white dark:border-white/15 dark:bg-[#0b0c10] dark:text-white dark:hover:bg-[#ff4d00]"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>

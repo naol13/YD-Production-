@@ -101,13 +101,16 @@ export interface DeliverableRecord {
   file_name: string;
   mime_type: string;
   media_type: "image" | "video" | "other";
-  storage_mode: "local" | "external";
+  storage_mode: "local" | "external" | "supabase";
   storage_path: string | null;
   external_url: string | null;
   file_size_bytes: number | null;
   allow_preview: boolean;
   allow_download: boolean;
   version: number;
+  sort_order: number;
+  revision_id?: string | null;
+  replaced_from_id?: string | null;
   created_at: string;
 }
 
@@ -166,10 +169,133 @@ export interface CmsSiteSettings {
   mapUrl: string;
 }
 
+export interface CmsPortfolioCategory {
+  id: string;
+  label: string;
+  labelAm?: string;
+  description?: string;
+}
+
+export type PricingPriceType = "FIXED" | "STARTING_FROM" | "RANGE" | "QUOTE";
+
+export type PricingPackageTier = "BASIC" | "STANDARD" | "PREMIUM";
+
+export type PricingAvailability = "AVAILABLE" | "UNAVAILABLE";
+
+export interface PricingCategory {
+  id: string;
+  name: string;
+  nameAm?: string;
+  description: string;
+  descriptionAm?: string;
+  linkedServiceId?: string;
+  sortOrder: number;
+  published: boolean;
+  archived?: boolean;
+}
+
+export interface PricingFeatureItem {
+  id: string;
+  text: string;
+  textAm?: string;
+  sortOrder: number;
+}
+
+export interface PricingPackage {
+  id: string;
+  categoryId: string;
+  tierLevel: PricingPackageTier;
+  name: string;
+  nameAm?: string;
+  shortDescription: string;
+  shortDescriptionAm?: string;
+  priceType: PricingPriceType;
+  amount: number | null;
+  amountMax: number | null;
+  currency: "ETB";
+  isMostPopular: boolean;
+  availability: PricingAvailability;
+  coverageHours: string;
+  crewSize: string;
+  editedPhotos: string;
+  videoDuration: string;
+  outputFormats: string;
+  deliveryTimeframe: string;
+  features: PricingFeatureItem[];
+  exclusions: string;
+  exclusionsAm?: string;
+  ctaLabel: string;
+  ctaLabelAm?: string;
+  sortOrder: number;
+  published: boolean;
+  archived?: boolean;
+}
+
+export interface PricingAddon {
+  id: string;
+  categoryId: string | null;
+  name: string;
+  nameAm?: string;
+  description: string;
+  descriptionAm?: string;
+  priceType: "FIXED" | "STARTING_FROM" | "QUOTE";
+  amount: number | null;
+  currency: "ETB";
+  availability: PricingAvailability;
+  sortOrder: number;
+  published: boolean;
+  archived?: boolean;
+}
+
+export interface PricingFaq {
+  id: string;
+  question: string;
+  questionAm?: string;
+  answer: string;
+  answerAm?: string;
+  sortOrder: number;
+  published: boolean;
+}
+
+export interface PricingSettings {
+  introTitle: string;
+  introTitleAm?: string;
+  introSubtitle: string;
+  introSubtitleAm?: string;
+  currency: "ETB";
+  disclaimerEnabled: boolean;
+  disclaimerText: string;
+  disclaimerTextAm?: string;
+  showEffectiveDate: boolean;
+  effectiveDate: string;
+  quotationValidityNote: string;
+  generalTerms: string;
+}
+
+export interface PricingChangeLogEntry {
+  id: string;
+  userEmail: string;
+  action: string;
+  affectedItem: string;
+  summary: string;
+  timestamp: string;
+}
+
+export interface PricingStore {
+  categories: PricingCategory[];
+  packages: PricingPackage[];
+  addons: PricingAddon[];
+  faqs: PricingFaq[];
+  settings: PricingSettings;
+  activityLog: PricingChangeLogEntry[];
+}
+
 export interface CmsDataStore {
   services: CmsServiceItem[];
+  portfolioCategories: CmsPortfolioCategory[];
   portfolio: CmsPortfolioItem[];
   settings: CmsSiteSettings;
+  pricing?: PricingStore;
 }
 
 export interface AdminDashboardSummary {

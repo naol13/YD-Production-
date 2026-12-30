@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminSession } from "@/lib/admin-auth";
+import { getAdminSession, verifySameOriginRequest } from "@/lib/admin-auth";
 import {
   deleteDeliverable,
   updateDeliverablePermissions,
@@ -9,13 +9,19 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!verifySameOriginRequest(request)) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid request origin." },
+      { status: 403 }
+    );
+  }
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
   const { id } = await context.params;
-  let body: { allow_preview?: boolean; allow_download?: boolean };
+  let body: { allow_preview?: boolean; allow_download?: boolean; file_name?: string };
   try {
     body = await request.json();
   } catch {
@@ -34,9 +40,15 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!verifySameOriginRequest(request)) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid request origin." },
+      { status: 403 }
+    );
+  }
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
@@ -50,6 +62,5 @@ export async function DELETE(
       { status: 404 }
     );
   }
-
   return NextResponse.json({ ok: true });
 }

@@ -1,0 +1,193 @@
+.drift-wall {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  perspective: var(--dw-perspective, 1500px);
+  perspective-origin: 50% 50%;
+  --dw-gap: 24px;
+  --dw-lift: 30px;
+  --dw-dim: 0.86;
+  --dw-gray: 0;
+  --dw-overlay: #050507;
+  --dw-edge-top: 8%;
+  --dw-edge-bottom: 88%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 var(--dw-edge-top),
+    #000 var(--dw-edge-bottom),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 var(--dw-edge-top),
+    #000 var(--dw-edge-bottom),
+    transparent 100%
+  );
+}
+
+.drift-wall__viewport {
+  position: relative;
+  width: 100%;
+  height: var(--dw-height, 820px);
+  padding-inline: 12px;
+  padding-block: 10px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.drift-wall__plane {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  gap: var(--dw-gap);
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.drift-wall__col {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  transform-style: preserve-3d;
+  pointer-events: auto;
+}
+
+.drift-wall__track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.drift-wall__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dw-gap);
+  padding-bottom: var(--dw-gap);
+  transform-style: preserve-3d;
+}
+
+.drift-wall__tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  flex: 0 0 auto;
+  outline: none;
+  transform-style: preserve-3d;
+}
+
+.drift-wall__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 1.5rem;
+  opacity: var(--dw-dim);
+  transform: translateZ(0);
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drift-wall__inner--gray {
+  filter: grayscale(var(--dw-gray)) saturate(0.95);
+}
+
+.drift-wall__tile.is-active {
+  z-index: 20;
+}
+
+.drift-wall__tile.is-focused {
+  z-index: 25;
+}
+
+.drift-wall__tile.is-active .drift-wall__inner,
+.drift-wall__tile.is-focused .drift-wall__inner {
+  opacity: 1;
+  transform: translateZ(var(--dw-lift));
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+  filter: grayscale(0) saturate(1.04);
+}
+
+.drift-wall__col.is-paused .drift-wall__track {
+  will-change: auto;
+}
+
+.drift-wall__overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5rem;
+  background: var(--dw-overlay);
+  opacity: var(--dw-overlay-opacity, 0.08);
+  pointer-events: none;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 5;
+}
+
+.drift-wall__tile.is-active .drift-wall__overlay,
+.drift-wall__tile.is-focused .drift-wall__overlay {
+  opacity: 0;
+}
+
+/* Light-mode default card shadow should be softer when lifted */
+:root:not(.dark) .drift-wall__tile.is-active .drift-wall__inner,
+:root:not(.dark) .drift-wall__tile.is-focused .drift-wall__inner {
+  box-shadow: 0 24px 54px -20px rgba(9, 9, 11, 0.24);
+}
+
+/* Default image-only fallback styling for standalone DriftWall usage */
+.drift-wall__default-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--dw-radius, 14px);
+  background: #0b0b12;
+}
+
+.drift-wall__default-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.drift-wall--reduced .drift-wall__plane,
+.drift-wall--reduced .drift-wall__track {
+  will-change: auto;
+  transform: none !important;
+}
+
+.drift-wall--reduced {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.drift-wall--reduced .drift-wall__viewport {
+  height: auto;
+  padding-inline: 0;
+}
+
+.drift-wall--reduced .drift-wall__inner {
+  opacity: 1;
+}
+
+.drift-wall--reduced .drift-wall__overlay {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-wall__plane,
+  .drift-wall__track {
+    will-change: auto;
+  }
+}

@@ -80,17 +80,17 @@ export function ExplodedCameraSection() {
       <div className="grid items-center gap-10 lg:grid-cols-12">
         {/* Left Controls */}
         <div className="lg:col-span-4">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff4d00]/35 bg-[#ff4d00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#ff7b3b]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff4d00]/30 bg-[#ff4d00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00] dark:border-[#ff4d00]/35 dark:text-[#ff7b3b]">
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t.exploded.eyebrow}</span>
           </span>
 
-          <h2 className="font-display mt-4 text-3xl font-semibold text-white sm:text-5xl">
+          <h2 className="font-display mt-4 text-3xl font-semibold text-[#09090b] dark:text-white sm:text-5xl">
             {t.exploded.title}
           </h2>
 
           {/* Interactive Controls */}
-          <div className="mt-7 space-y-4 rounded-2xl border border-white/10 bg-[#0b0c10] p-5">
+          <div className="mt-7 space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0b0c10] dark:shadow-none">
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
@@ -103,7 +103,7 @@ export function ExplodedCameraSection() {
                 </span>
               </button>
 
-              <span className="font-mono text-xs font-semibold tabular-nums text-[#ff7b3b]">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[#ff4d00] dark:text-[#ff7b3b]">
                 {Math.round(p * 100)}%
               </span>
             </div>
@@ -111,7 +111,7 @@ export function ExplodedCameraSection() {
             <div>
               <label
                 htmlFor="exploded-slider"
-                className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400"
+                className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
               >
                 <span>{t.exploded.sliderLabel}</span>
               </label>
@@ -127,7 +127,7 @@ export function ExplodedCameraSection() {
             </div>
 
             {/* Part Legend */}
-            <ul className="grid grid-cols-1 gap-1.5 border-t border-white/10 pt-3 text-xs text-zinc-300">
+            <ul className="grid grid-cols-1 gap-1.5 border-t border-zinc-200 pt-3 text-xs text-zinc-700 dark:border-white/10 dark:text-zinc-300">
               {[
                 { num: "01", label: t.exploded.parts.hood },
                 { num: "02", label: t.exploded.parts.optics },
@@ -136,7 +136,7 @@ export function ExplodedCameraSection() {
                 { num: "05", label: t.exploded.parts.chassis },
               ].map((part) => (
                 <li key={part.num} className="flex items-center gap-2.5">
-                  <span className="font-mono text-[11px] font-bold text-[#ff7b3b]">
+                  <span className="font-mono text-[11px] font-bold text-[#ff4d00] dark:text-[#ff7b3b]">
                     {part.num}
                   </span>
                   <span>{part.label}</span>
@@ -150,7 +150,7 @@ export function ExplodedCameraSection() {
         <div
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
-          className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-[#070506] p-6 sm:min-h-[460px] lg:col-span-8"
+          className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-[2rem] border border-zinc-200 bg-[#070506] p-6 dark:border-white/10 sm:min-h-[460px] lg:col-span-8"
         >
           {/* Burnt-orange atmospheric rim glow */}
           <div

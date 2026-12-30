@@ -27,12 +27,13 @@ import {
 } from "@/components/MotionPrimitives";
 import { HeroApertureVisual } from "@/components/HeroApertureVisual";
 import { VisualDiaryCarousel } from "@/components/VisualDiaryCarousel";
-import { ExplodedCameraSection } from "@/components/ExplodedCameraSection";
+import { StudioLocationCard } from "@/components/StudioLocationCard";
 import { HorizontalScrollGallery } from "@/components/HorizontalScrollGallery";
 import { ShowcaseTabs } from "@/components/ShowcaseTabs";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { BottomHorizonCta } from "@/components/BottomHorizonCta";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useTheme } from "@/components/ThemeProvider";
 
 const serviceOrder = [
   { id: "photography", slug: "photography", icon: Camera },
@@ -52,6 +53,7 @@ const occasionIcons = [
 
 export function HomeContent() {
   const { lang, t } = useLanguage();
+  const { theme } = useTheme();
 
   return (
     <div>
@@ -85,6 +87,7 @@ export function HomeContent() {
             key={lang}
             text={t.brand.tagline}
             as="h1"
+            syncWithAperture
             className="font-display mx-auto mt-6 max-w-5xl text-4xl font-semibold leading-[1.05] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] sm:text-6xl lg:text-7xl"
           />
 
@@ -116,44 +119,41 @@ export function HomeContent() {
         </div>
       </section>
 
-      {/* 2. LIGHT VISUAL DIARY GALLERY: Stacked 3D carousel (reveals on scroll) */}
+      {/* 2. VISUAL DIARY GALLERY: Stacked 3D carousel (reveals on scroll) */}
       <section
         id="visual-diary"
-        className="scroll-mt-16 bg-white py-20 text-[#09090b] sm:py-24"
+        className="scroll-mt-16 bg-white py-20 text-[#09090b] dark:bg-[#050507] dark:text-white sm:py-24"
       >
         <VisualDiaryCarousel />
       </section>
 
-      {/* 2.5 DARK INTERACTIVE EXPLODED VIEW (scroll-driven + manual scrub) */}
-      <section className="relative overflow-hidden border-t border-white/10 bg-[#050507] py-20 text-white sm:py-24">
-        <ExplodedCameraSection />
-      </section>
-
-      {/* 3. DARK STICKY + PARALLAX STUDIO STORY */}
-      <section className="relative border-t border-white/10 bg-[#050507] py-20 text-white sm:py-24">
+      {/* 3. STICKY + PARALLAX STUDIO STORY */}
+      <section className="relative border-t border-zinc-200 bg-white py-20 text-[#09090b] dark:border-white/10 dark:bg-[#050507] dark:text-white sm:py-24">
         <div className="yd-container grid items-start gap-12 lg:grid-cols-12">
           <div className="lg:sticky lg:top-28 lg:col-span-5">
             <Reveal>
-              <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#ff7b3b]">
+              <span className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#ff4d00] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#ff7b3b]">
                 {t.workflow.eyebrow}
               </span>
               <ScrollTextReveal
                 key={lang}
                 text={t.workflow.title}
                 as="h2"
-                className="font-display mt-4 text-3xl font-semibold text-white sm:text-5xl"
+                className="font-display mt-4 text-3xl font-semibold text-[#09090b] dark:text-white sm:text-5xl"
               />
 
               <div className="mt-8 space-y-4">
                 {t.workflow.steps.map((item, idx) => (
                   <Reveal key={item.step} delayMs={idx * 90}>
-                    <div className="flex gap-4 rounded-2xl border border-white/10 bg-[#0b0c10] p-4">
-                      <span className="font-display text-lg font-bold text-[#ff7b3b]">
+                    <div className="flex gap-4 rounded-2xl border border-zinc-200 bg-[#fafafa] p-4 dark:border-white/10 dark:bg-[#0b0c10]">
+                      <span className="font-display text-lg font-bold text-[#ff4d00] dark:text-[#ff7b3b]">
                         {item.step}
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                        <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                        <h3 className="text-sm font-semibold text-[#09090b] dark:text-white">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                           {item.body}
                         </p>
                       </div>
@@ -169,7 +169,7 @@ export function HomeContent() {
               <ScaleIn>
                 <Link
                   href="/portfolio/wedding-couple-garden-embrace"
-                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-white/15 bg-[#0b0c10]"
+                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-zinc-200 bg-[#0b0c10] dark:border-white/15"
                 >
                   <Image
                     src="/portfolio/weddings/Screenshot_20261218_160828_TikTok.jpg"
@@ -191,7 +191,7 @@ export function HomeContent() {
               <ScaleIn delayMs={120}>
                 <Link
                   href="/portfolio/shimglina-traditional-bride-portrait"
-                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-white/15 bg-[#0b0c10]"
+                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-zinc-200 bg-[#0b0c10] dark:border-white/15"
                 >
                   <Image
                     src="/portfolio/shimglna/Screenshot_20261218_161532_TikTok.jpg"
@@ -213,7 +213,7 @@ export function HomeContent() {
               <ScaleIn delayMs={80}>
                 <Link
                   href="/portfolio/nikah-groom-throne-portrait"
-                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-white/15 bg-[#0b0c10]"
+                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-zinc-200 bg-[#0b0c10] dark:border-white/15"
                 >
                   <Image
                     src="/portfolio/nikah/06bb31b97ac0ee8b78c6cb5933f1b1d5.webp"
@@ -235,7 +235,7 @@ export function HomeContent() {
               <ScaleIn delayMs={180}>
                 <Link
                   href="/portfolio/studio-portrait-pedestal-minimal"
-                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-white/15 bg-[#0b0c10]"
+                  className="group relative block aspect-[3/4] overflow-hidden rounded-3xl border border-zinc-200 bg-[#0b0c10] dark:border-white/15"
                 >
                   <Image
                     src="/portfolio/portrait/Screenshot_20261218_160902_TikTok.jpg"
@@ -256,23 +256,23 @@ export function HomeContent() {
         </div>
       </section>
 
-      {/* 4. DARK BENTO SPOTLIGHT GRID: Clean Services */}
-      <section className="relative overflow-hidden border-t border-white/10 bg-[#050507] py-20 text-white sm:py-24">
+      {/* 4. BENTO SPOTLIGHT GRID: Clean Services */}
+      <section className="relative overflow-hidden border-t border-zinc-200 bg-[#f6f6f8] py-20 text-[#09090b] dark:border-white/10 dark:bg-[#050507] dark:text-white sm:py-24">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(255,77,0,0.16),transparent_65%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(255,77,0,0.08),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(255,77,0,0.16),transparent_65%)]"
         />
 
         <div className="yd-container relative">
           <Reveal className="mx-auto max-w-4xl text-center">
-            <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#ff7b3b]">
+            <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#ff4d00] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#ff7b3b]">
               {t.servicesSection.eyebrow}
             </span>
             <ScrollTextReveal
               key={lang}
               text={t.servicesSection.title}
               as="h2"
-              className="font-display mt-4 text-3xl font-semibold text-white sm:text-5xl"
+              className="font-display mt-4 text-3xl font-semibold text-[#09090b] dark:text-white sm:text-5xl"
             />
           </Reveal>
 
@@ -283,24 +283,24 @@ export function HomeContent() {
               return (
                 <Reveal key={svc.id} delayMs={index * 90}>
                   <SpotlightCard
-                    theme="dark"
-                    className="h-full rounded-3xl border border-white/10 bg-[#0b0c10] p-6 hover:-translate-y-1 hover:border-[#ff4d00]/45"
+                    theme={theme}
+                    className="h-full rounded-3xl border border-zinc-200 bg-white p-6 hover:-translate-y-1 hover:border-[#ff4d00]/45 hover:shadow-md dark:border-white/10 dark:bg-[#0b0c10]"
                   >
                     <div className="flex h-full flex-col justify-between">
                       <div>
                         <div className="flex items-center justify-between gap-3">
-                          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#ff4d00]/30 bg-[#ff4d00]/10 text-[#ff7b3b]">
+                          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#ff4d00]/25 bg-[#ff4d00]/10 text-[#ff4d00] dark:border-[#ff4d00]/30 dark:text-[#ff7b3b]">
                             <Icon className="h-5 w-5" aria-hidden="true" />
                           </span>
-                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-zinc-400">
+                          <span className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-[11px] font-medium text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400">
                             {copy.category}
                           </span>
                         </div>
 
-                        <h3 className="font-display mt-5 text-xl font-semibold text-white">
+                        <h3 className="font-display mt-5 text-xl font-semibold text-[#09090b] dark:text-white">
                           {copy.title}
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                        <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                           {copy.short}
                         </p>
 
@@ -308,7 +308,7 @@ export function HomeContent() {
                           {copy.tags.map((tag) => (
                             <li
                               key={tag}
-                              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-zinc-300"
+                              className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] text-zinc-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300"
                             >
                               {tag}
                             </li>
@@ -316,16 +316,16 @@ export function HomeContent() {
                         </ul>
                       </div>
 
-                      <div className="mt-7 flex items-center justify-between border-t border-white/10 pt-4">
+                      <div className="mt-7 flex items-center justify-between border-t border-zinc-100 pt-4 dark:border-white/10">
                         <Link
                           href={`/services#${svc.slug}`}
-                          className="text-xs font-semibold text-zinc-300 transition-colors hover:text-white"
+                          className="text-xs font-semibold text-zinc-600 transition-colors hover:text-[#09090b] dark:text-zinc-300 dark:hover:text-white"
                         >
                           {t.servicesSection.details}
                         </Link>
                         <Link
                           href={`/booking?service=${svc.id}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#ff7b3b] transition-colors hover:text-[#ff9c6e]"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#ff4d00] transition-colors hover:text-[#ff621f] dark:text-[#ff7b3b] dark:hover:text-[#ff9c6e]"
                         >
                           <span>{t.servicesSection.requestQuote}</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -340,23 +340,23 @@ export function HomeContent() {
         </div>
       </section>
 
-      {/* 5. DARK AUTOMATIC HORIZONTAL SCROLL RAIL */}
-      <section className="border-t border-white/10 bg-[#050507] py-16 text-white sm:py-20">
+      {/* 5. AUTOMATIC HORIZONTAL SCROLL RAIL */}
+      <section className="border-t border-zinc-200 bg-white py-16 text-[#09090b] dark:border-white/10 dark:bg-[#050507] dark:text-white sm:py-20">
         <HorizontalScrollGallery />
       </section>
 
-      {/* 6. LIGHT INTERACTIVE SHOWCASE + 6-CARD OCCASION GRID */}
-      <section className="bg-white py-20 text-[#09090b] sm:py-24">
+      {/* 6. INTERACTIVE SHOWCASE + 6-CARD OCCASION GRID */}
+      <section className="border-t border-zinc-200 bg-[#f6f6f8] py-20 text-[#09090b] dark:border-white/10 dark:bg-[#0b0c10]/60 dark:text-white sm:py-24">
         <div className="yd-container">
           <Reveal className="mx-auto max-w-4xl text-center">
-            <span className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#ff4d00]">
+            <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#ff4d00] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#ff7b3b]">
               {t.showcase.eyebrow}
             </span>
             <ScrollTextReveal
               key={lang}
               text={t.showcase.title}
               as="h2"
-              className="font-display mt-4 text-3xl font-semibold text-[#09090b] sm:text-5xl"
+              className="font-display mt-4 text-3xl font-semibold text-[#09090b] dark:text-white sm:text-5xl"
             />
           </Reveal>
 
@@ -366,7 +366,7 @@ export function HomeContent() {
 
           <div className="mt-20">
             <Reveal className="text-center">
-              <h3 className="font-display text-2xl font-semibold text-[#09090b] sm:text-4xl">
+              <h3 className="font-display text-2xl font-semibold text-[#09090b] dark:text-white sm:text-4xl">
                 {t.occasions.title}
               </h3>
             </Reveal>
@@ -377,14 +377,14 @@ export function HomeContent() {
                 return (
                   <Reveal key={card.title} delayMs={index * 70}>
                     <SpotlightCard
-                      theme="light"
-                      className="h-full rounded-2xl border border-zinc-200/80 bg-[#fafafa] p-6 hover:-translate-y-0.5 hover:border-[#ff4d00]/40 hover:bg-white hover:shadow-md"
+                      theme={theme}
+                      className="h-full rounded-2xl border border-zinc-200/80 bg-white p-6 hover:-translate-y-0.5 hover:border-[#ff4d00]/40 hover:shadow-md dark:border-white/10 dark:bg-[#0b0c10]"
                     >
-                      <Icon className="h-5 w-5 text-[#ff4d00]" aria-hidden="true" />
-                      <h4 className="font-display mt-4 text-lg font-semibold text-[#09090b]">
+                      <Icon className="h-5 w-5 text-[#ff4d00] dark:text-[#ff7b3b]" aria-hidden="true" />
+                      <h4 className="font-display mt-4 text-lg font-semibold text-[#09090b] dark:text-white">
                         {card.title}
                       </h4>
-                      <p className="mt-1.5 text-sm text-zinc-600">{card.desc}</p>
+                      <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">{card.desc}</p>
                     </SpotlightCard>
                   </Reveal>
                 );
@@ -394,19 +394,19 @@ export function HomeContent() {
         </div>
       </section>
 
-      {/* 7. DARK FAQ ACCORDION */}
-      <section className="bg-[#050507] py-20 text-white sm:py-24">
+      {/* 7. FAQ ACCORDION */}
+      <section className="border-t border-zinc-200 bg-white py-20 text-[#09090b] dark:border-white/10 dark:bg-[#050507] dark:text-white sm:py-24">
         <div className="yd-container">
           <div className="mx-auto max-w-4xl">
             <Reveal className="text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff7b3b]">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ff4d00] dark:text-[#ff7b3b]">
                 {t.faq.eyebrow}
               </p>
               <ScrollTextReveal
                 key={lang}
                 text={t.faq.title}
                 as="h2"
-                className="font-display mt-3 text-3xl font-semibold text-white sm:text-4xl"
+                className="font-display mt-3 text-3xl font-semibold text-[#09090b] dark:text-white sm:text-4xl"
               />
             </Reveal>
 
@@ -417,7 +417,12 @@ export function HomeContent() {
         </div>
       </section>
 
-      {/* 8. DARK BOTTOM HORIZON WAVE CTA */}
+      {/* 8. STUDIO LOCATION CARD */}
+      <section className="border-t border-zinc-200 bg-[#f6f6f8] py-20 text-[#09090b] dark:border-white/10 dark:bg-[#050507] dark:text-white sm:py-24">
+        <StudioLocationCard />
+      </section>
+
+      {/* 9. BOTTOM HORIZON WAVE CTA */}
       <BottomHorizonCta />
     </div>
   );

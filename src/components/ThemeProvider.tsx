@@ -19,6 +19,13 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = "yd_theme";
 
+function applyThemeToDocument(theme: Theme) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.setAttribute("data-theme", theme);
+  root.classList.toggle("dark", theme === "dark");
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
 
@@ -27,9 +34,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       const initial: Theme = saved === "light" || saved === "dark" ? saved : "dark";
       setThemeState(initial);
-      document.documentElement.setAttribute("data-theme", initial);
+      applyThemeToDocument(initial);
     } catch {
-      document.documentElement.setAttribute("data-theme", "dark");
+      applyThemeToDocument("dark");
     }
   }, []);
 
@@ -40,9 +47,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-    if (typeof document !== "undefined") {
-      document.documentElement.setAttribute("data-theme", next);
-    }
+    applyThemeToDocument(next);
   };
 
   const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
