@@ -7,6 +7,7 @@ import { Menu, X, Globe, Sun, Moon } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { useLanguage } from "./LanguageProvider";
 import { useTheme } from "./ThemeProvider";
+import { RubberSegmentNav } from "./RubberSegment";
 
 export function Header() {
   const pathname = usePathname();
@@ -18,6 +19,7 @@ export function Header() {
     { label: t.nav.home, href: "/" },
     { label: t.nav.about, href: "/about" },
     { label: t.nav.services, href: "/services" },
+    { label: t.nav.pricing, href: "/pricing" },
     { label: t.nav.portfolio, href: "/portfolio" },
     { label: t.nav.booking, href: "/booking" },
     { label: t.nav.contact, href: "/contact" },
@@ -39,43 +41,32 @@ export function Header() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#050507]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/88 backdrop-blur-xl dark:border-white/10 dark:bg-[#050507]/85">
       <div className="yd-container flex items-center justify-between gap-4 py-3">
         <Link
           href="/"
-          className="group flex items-center gap-3 text-white transition-opacity hover:opacity-90"
+          className="group flex shrink-0 items-center gap-3 text-[#09090b] transition-opacity hover:opacity-90 dark:text-white"
         >
           <BrandMark size="sm" tone={theme} />
           <span className="flex flex-col leading-tight">
-            <span className="font-display text-base font-semibold tracking-tight text-white">
+            <span className="font-display whitespace-nowrap text-base font-semibold tracking-tight text-[#09090b] dark:text-white">
               {t.brand.name}
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+            <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
               {t.brand.subtitle}
             </span>
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
-          {navItems.map((item) => {
-            const isActive =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? "bg-white/10 text-white"
-                    : "text-zinc-400 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <RubberSegmentNav
+          ariaLabel="Primary navigation"
+          items={navItems.map((item) => ({
+            label: item.label,
+            href: item.href,
+            active:
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href),
+          }))}
+        />
 
         <div className="flex items-center gap-2">
           {/* Dark / Light Theme Switcher */}
@@ -84,7 +75,7 @@ export function Header() {
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={theme === "dark" ? "Light mode" : "Dark mode"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-zinc-200 transition-colors hover:border-[#ff4d00]/60 hover:text-[#ff7b3b]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-300 bg-zinc-100/80 text-zinc-700 transition-colors hover:border-[#ff4d00]/60 hover:text-[#ff4d00] dark:border-white/15 dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:text-[#ff7b3b]"
           >
             {theme === "dark" ? (
               <Sun className="h-4 w-4" aria-hidden="true" />
@@ -97,17 +88,17 @@ export function Header() {
           <div
             role="group"
             aria-label="Language switcher"
-            className="inline-flex items-center gap-0.5 rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
+            className="inline-flex items-center gap-0.5 rounded-full border border-zinc-300 bg-zinc-100/80 p-0.5 text-[11px] font-semibold dark:border-white/15 dark:bg-white/[0.04]"
           >
-            <Globe className="ml-2 mr-0.5 hidden h-3.5 w-3.5 text-zinc-400 sm:block" aria-hidden="true" />
+            <Globe className="ml-2 mr-0.5 hidden h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400 sm:block" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setLang("en")}
               aria-pressed={lang === "en"}
               className={`rounded-full px-2.5 py-1 transition-colors ${
                 lang === "en"
-                  ? "bg-white text-[#09090b]"
-                  : "text-zinc-400 hover:text-white"
+                  ? "bg-[#09090b] text-white dark:bg-white dark:text-[#09090b]"
+                  : "text-zinc-600 hover:text-[#09090b] dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
               EN
@@ -119,7 +110,7 @@ export function Header() {
               className={`rounded-full px-2.5 py-1 transition-colors ${
                 lang === "am"
                   ? "bg-[#ff4d00] text-white"
-                  : "text-zinc-400 hover:text-white"
+                  : "text-zinc-600 hover:text-[#09090b] dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
               አማ
@@ -139,7 +130,7 @@ export function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-zinc-100 transition-colors hover:bg-white/10 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-100 text-zinc-900 transition-colors hover:bg-zinc-200 dark:border-white/15 dark:bg-white/5 dark:text-zinc-100 dark:hover:bg-white/10 lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -154,7 +145,7 @@ export function Header() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-white/10 bg-[#08090c] px-4 py-4 md:hidden"
+          className="border-t border-zinc-200 bg-white px-4 py-4 dark:border-white/10 dark:bg-[#08090c] lg:hidden"
         >
           <ul className="flex flex-col gap-1">
             {navItems.map((item) => {
@@ -167,8 +158,8 @@ export function Header() {
                     aria-current={isActive ? "page" : undefined}
                     className={`block rounded-xl px-3.5 py-2.5 text-base font-medium transition-colors ${
                       isActive
-                        ? "bg-white/10 text-[#ff7b3b]"
-                        : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                        ? "bg-[#ff4d00]/10 text-[#ff4d00] dark:bg-white/10 dark:text-[#ff7b3b]"
+                        : "text-zinc-700 hover:bg-zinc-100 hover:text-[#09090b] dark:text-zinc-300 dark:hover:bg-white/5 dark:hover:text-white"
                     }`}
                   >
                     {item.label}
@@ -177,7 +168,7 @@ export function Header() {
               );
             })}
           </ul>
-          <div className="mt-4 border-t border-white/10 pt-4">
+          <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-white/10">
             <Link
               href="/booking"
               className="flex w-full items-center justify-center rounded-full bg-[#ff4d00] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#ff621f]"

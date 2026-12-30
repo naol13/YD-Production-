@@ -62,17 +62,17 @@ export function FloatingCameraShowcase() {
       <div className="grid items-center gap-12 lg:grid-cols-12">
         {/* Left copy + interactive view switch */}
         <div className="lg:col-span-5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff4d00]/35 bg-[#ff4d00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#ff7b3b]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#ff4d00]/30 bg-[#ff4d00]/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00] dark:border-[#ff4d00]/35 dark:text-[#ff7b3b]">
             <Aperture className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{copy.eyebrow}</span>
           </span>
 
-          <h2 className="font-display mt-4 text-3xl font-semibold text-white sm:text-5xl">
+          <h2 className="font-display mt-4 text-3xl font-semibold text-[#09090b] dark:text-white sm:text-5xl">
             {copy.title}
           </h2>
 
           {/* View Switcher */}
-          <div className="mt-7 inline-flex rounded-full border border-white/15 bg-white/[0.04] p-1">
+          <div className="mt-7 inline-flex rounded-full border border-zinc-200 bg-white p-1 dark:border-white/15 dark:bg-white/[0.04]">
             <button
               type="button"
               onClick={() => setView("rig")}
@@ -80,7 +80,7 @@ export function FloatingCameraShowcase() {
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                 view === "rig"
                   ? "bg-[#ff4d00] text-white shadow-sm"
-                  : "text-zinc-400 hover:text-white"
+                  : "text-zinc-600 hover:text-[#09090b] dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
               {copy.rigTab}
@@ -92,7 +92,7 @@ export function FloatingCameraShowcase() {
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                 view === "body"
                   ? "bg-[#ff4d00] text-white shadow-sm"
-                  : "text-zinc-400 hover:text-white"
+                  : "text-zinc-600 hover:text-[#09090b] dark:text-zinc-400 dark:hover:text-white"
               }`}
             >
               {copy.bodyTab}
@@ -103,7 +103,7 @@ export function FloatingCameraShowcase() {
             {copy.chips.map((chip) => (
               <span
                 key={chip}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-300"
+                className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300"
               >
                 {chip}
               </span>
@@ -136,7 +136,7 @@ export function FloatingCameraShowcase() {
             }
           }}
           aria-label="Interactive floating camera showcase"
-          className="relative flex min-h-[380px] cursor-pointer items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-[#070506] p-8 sm:min-h-[460px] lg:col-span-7"
+          className="relative flex min-h-[380px] cursor-pointer items-center justify-center overflow-hidden rounded-[2rem] border border-zinc-200 bg-[#070506] p-8 dark:border-white/10 sm:min-h-[460px] lg:col-span-7"
         >
           {/* Warm crimson / burnt-orange glow backdrop echoing the uploaded video */}
           <div

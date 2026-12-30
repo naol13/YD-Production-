@@ -7,6 +7,8 @@ import {
   type ReactNode,
   type MouseEvent,
 } from "react";
+import { FoldText } from "./FoldText";
+import { useLanguage } from "./LanguageProvider";
 
 function prefersReducedMotion(): boolean {
   return (
@@ -164,32 +166,60 @@ interface AnimatedHeadlineProps {
   as?: "h1" | "h2";
   className?: string;
   baseDelayMs?: number;
+  /** Syncs fold duration (~3.3s) with the aperture logo animation (for Home hero only). */
+  syncWithAperture?: boolean;
 }
 
 /**
- * 06 Text reveal (on mount for hero headlines)
+ * 06 Hero headline fold reveal (top-hinge paper unfold on mount + hover refold)
+ * Splits by character in English and by word in Amharic to preserve Balderasu spacing.
  */
 export function AnimatedHeadline({
   text,
   as = "h1",
   className = "",
   baseDelayMs = 40,
+  syncWithAperture = false,
 }: AnimatedHeadlineProps) {
-  const words = text.split(" ");
+  const { lang } = useLanguage();
+  const isAmharic = lang === "am";
   const Tag = as;
+
+  const duration = syncWithAperture
+    ? isAmharic
+      ? 1.9
+      : 1.35
+    : isAmharic
+    ? 0.92
+    : 0.85;
+  const stagger = syncWithAperture
+    ? isAmharic
+      ? 0.65
+      : 0.075
+    : isAmharic
+    ? 0.11
+    : 0.036;
 
   return (
     <Tag className={className}>
-      {words.map((word, index) => (
-        <span
-          key={`${word}-${index}`}
-          style={{ animationDelay: `${baseDelayMs + index * 65}ms` }}
-          className="animate-word-reveal inline-block"
-        >
-          {word}
-          {index < words.length - 1 ? "\u00A0" : ""}
-        </span>
-      ))}
+      <FoldText
+        key={`${lang}-${text}-${syncWithAperture ? "hero" : "std"}`}
+        text={text}
+        foldStyle="paper"
+        hinge="top"
+        trigger="mount"
+        splitBy={isAmharic ? "word" : "char"}
+        foldAngle={88}
+        duration={duration}
+        stagger={stagger}
+        perspective={750}
+        creaseShading={0.48}
+        ease="power3.out"
+        hoverRefold={true}
+        refoldRadius={135}
+        refoldAngle={38}
+        style={baseDelayMs > 0 ? { transitionDelay: `${baseDelayMs}ms` } : undefined}
+      />
     </Tag>
   );
 }
@@ -201,33 +231,38 @@ interface ScrollTextRevealProps {
 }
 
 /**
- * 06 Text reveal (scroll-triggered masked word reveal for section titles)
+ * 06 Section title scroll fold reveal (top-hinge paper unfold when scrolled into view + hover refold)
+ * Splits by character in English and by word in Amharic to preserve Balderasu spacing.
  */
 export function ScrollTextReveal({
   text,
   as = "h2",
   className = "",
 }: ScrollTextRevealProps) {
-  const { ref, visible } = useInViewportOnce(0.15);
-  const words = text.split(" ");
+  const { lang } = useLanguage();
+  const isAmharic = lang === "am";
   const Tag = as;
 
   return (
-    <div ref={ref} className={visible ? "text-reveal-visible" : ""}>
-      <Tag className={className}>
-        {words.map((word, index) => (
-          <span key={`${word}-${index}`} className="inline-block overflow-hidden align-top">
-            <span
-              style={{ transitionDelay: `${index * 45}ms` }}
-              className="text-reveal-word"
-            >
-              {word}
-              {index < words.length - 1 ? "\u00A0" : ""}
-            </span>
-          </span>
-        ))}
-      </Tag>
-    </div>
+    <Tag className={className}>
+      <FoldText
+        key={`${lang}-${text}`}
+        text={text}
+        foldStyle="paper"
+        hinge="top"
+        trigger="scroll"
+        splitBy={isAmharic ? "word" : "char"}
+        foldAngle={86}
+        duration={isAmharic ? 0.9 : 0.82}
+        stagger={isAmharic ? 0.11 : 0.034}
+        perspective={750}
+        creaseShading={0.45}
+        ease="power3.out"
+        hoverRefold={true}
+        refoldRadius={130}
+        refoldAngle={34}
+      />
+    </Tag>
   );
 }
 
@@ -251,7 +286,10 @@ export function SpotlightCard({
     active: false,
   });
 
+  const isDark = theme === "dark";
+
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (!isDark) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * 100;
     const y = ((event.clientY - rect.top) / rect.height) * 100;
@@ -259,11 +297,9 @@ export function SpotlightCard({
   };
 
   const handleMouseLeave = () => {
+    if (!isDark) return;
     setCoords((prev) => ({ ...prev, active: false }));
   };
-
-  const glowColor =
-    theme === "dark" ? "rgba(255, 77, 0, 0.22)" : "rgba(255, 77, 0, 0.08)";
 
   return (
     <div
@@ -271,14 +307,16 @@ export function SpotlightCard({
       onMouseLeave={handleMouseLeave}
       className={`group relative overflow-hidden transition-all duration-300 ${className}`}
     >
-      <div
-        aria-hidden="true"
-        style={{
-          opacity: coords.active ? 1 : 0,
-          background: `radial-gradient(420px circle at ${coords.x}% ${coords.y}%, ${glowColor}, transparent 65%)`,
-        }}
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-      />
+      {isDark && (
+        <div
+          aria-hidden="true"
+          style={{
+            opacity: coords.active ? 1 : 0,
+            background: `radial-gradient(420px circle at ${coords.x}% ${coords.y}%, rgba(255, 77, 0, 0.24), transparent 65%)`,
+          }}
+          className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
+        />
+      )}
       <div className="relative z-10 h-full">{children}</div>
     </div>
   );

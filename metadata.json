@@ -1,0 +1,6 @@
+{
+  "name": "YD Creative Hub",
+  "description": "Official digital platform for YD Production (Photography and Video) in Dilla, Ethiopia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

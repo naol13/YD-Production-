@@ -104,8 +104,8 @@ export const siteContent = {
         note: "Available when configured with an approved WhatsApp link.",
       },
     ] satisfies SocialChannel[],
-    mapUrl: cleanUrl(process.env.NEXT_PUBLIC_MAP_URL),
-    addressNote: "Dilla, Ethiopia — Exact studio street address and map pin pending final client confirmation.",
+    mapUrl: cleanUrl(process.env.NEXT_PUBLIC_MAP_URL) || "https://maps.app.goo.gl/VR21rj6KeLd2YUpV6",
+    addressNote: "In front of Dilla University Semera Campus, Dilla, Ethiopia",
   },
   services: [
     {
